@@ -1,5 +1,4 @@
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -9,5 +8,26 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  return <Welcome />;
+  return <div>
+    <WordRow word="Moist"/>
+    <WordRow word="Ferly"/>
+    <WordRow word="Crane"/>
+    <WordRow word="Ruins"/>
+  </div>;
+}
+
+export function LetterSquare({letter} : { letter: string}) {
+  return <div className="w-[50px] h-[50px] border border-gray-700 flex items-center justify-center">
+    <p>{letter}</p>
+  </div>
+}
+
+export function WordRow({word} : {word: string}) {
+  return <div className="flex">
+    {
+      word.split('').map(letter =>
+        <LetterSquare letter={letter.toUpperCase()}/>
+      )
+    }
+  </div>
 }
