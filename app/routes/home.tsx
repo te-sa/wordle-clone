@@ -42,10 +42,8 @@ export default function Home() {
 
 export function WordleBoard({ currentWord, submittedWords } : { currentWord: string, submittedWords: string[] }) {
   return <div className="grid grid-cols-5">
-    {submittedWords.map(word =>
-      word.split('').map(letter =>
-        <LetterSquare letter={letter} />
-      )
+    {Array.from(submittedWords.join('')).map((letter, idx) => 
+      <LetterSquare key={idx} letter={letter} />
     )}
     {Array.from({ length: 5 }, ((_, idx) =>
       <LetterSquare letter={currentWord[idx]} />
