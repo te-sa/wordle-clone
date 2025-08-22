@@ -9,18 +9,27 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  const [words, setWords] = useState<string[]>(["", "", "", "", ""]);
+  const [words, setWords] = useState<string[][]>(Array.from({length: 5}, () => Array(5).fill("")));
   const currentWordPointer = useRef(0);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const isLetter = /^[a-z]$/i.test(event.key);
       if (isLetter) {
-        setWords(prev => 
-          prev.map((word, idx) => 
-            idx === currentWordPointer.current && word.length < 5 ? word + event.key : word
-          )
-        )
+        setWords(prev => {
+          let newWords = Array.from({length: 5}, () => Array(5).fill(""));
+          outerLoop: for (let i = 0; i < 5; i++) {
+            for (let j = 0; j < 5; j++) {
+              if (prev[i][j] === "") {
+                newWords[i][j] = event.key;
+                break outerLoop;
+              } else {
+                newWords[i][j] = prev[i][j];
+              }
+            }
+          }
+          return newWords;
+        })
       } else if (event.key === "Enter") {
         currentWordPointer.current++;
       }
@@ -33,24 +42,23 @@ export default function Home() {
     }
   }, [])
 
-  // console.log(words);
-  // console.log(currentWordPointer.current)
-  // console.log(words[currentWordPointer.current])
+  console.log(words);
+  console.log(currentWordPointer.current)
+  console.log(words[currentWordPointer.current])
 
   return <div className="flex flex-col items-center gap-[62px]">
-    <WordleBoard currentWord={words[currentWordPointer.current]} submittedWords={words.slice(0,-1)} />
+    <WordleBoard words={words} />
     <KeyBoard />
   </div>
 }
 
-export function WordleBoard({ currentWord, submittedWords } : { currentWord: string, submittedWords: string[] }) {
-  console.log("currentWord: " + currentWord);
-  console.log("submittedWords: " + submittedWords);
-
+export function WordleBoard({ words } : { words: string[][] }) {
   return <div className="grid grid-cols-5">
-    {Array.from({ length: 25 }, ((_, idx) =>
-      <LetterSquare key={idx} />
-    ))}
+    {words.map((word, i) => 
+      word.map((letter, j) => 
+        <LetterSquare key={i + "" + j} letter={letter} />
+      )
+    )}
   </div>;
 }
 
