@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Route } from "./+types/home";
+import { useLoaderData } from "react-router";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -8,16 +9,25 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
+export async function loader() {
+  const response = await fetch("http://localhost:5173/valid-words.txt");
+  const text = await response.text();
+  const lines = text.split('\n').map(line => line.trim()).filter(line => line).sort();
+  return lines;
+}
+
 const targetWord = "hello";
 
 const DELETE_KEY = "Backspace";
 const SUBMIT_KEY = "Enter"
 
 export default function Home() {
+  const wordBank = useLoaderData();
   const [words, setWords] = useState<string[][]>(Array.from({length: 5}, () => Array(5).fill("")));
   const [positionOfCurrentWord, setPositionOfCurrentWord] = useState(0);
   const currentWordPointer = useRef(0);
   const currentLetterPointer = useRef(0);
+  const currentWord = useRef("");
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -31,14 +41,20 @@ export default function Home() {
           newWords[wordIdx][letterIdx] = event.key.toLowerCase();
           return newWords;
         })
+        currentWord.current += event.key.toLowerCase();
         currentLetterPointer.current = currentLetterPointer.current + 1;
       } else if (event.key === SUBMIT_KEY) {
         if (letterIdx === 5) {
-          currentWordPointer.current++;
-          currentLetterPointer.current = 0;
-          setPositionOfCurrentWord(prev => prev + 1);
+          if (wordBank.includes(currentWord.current)) {
+            currentWordPointer.current++;
+            currentLetterPointer.current = 0;
+            currentWord.current = "";
+            setPositionOfCurrentWord(prev => prev + 1);
+          } else {
+            window.alert("Not in word list");
+          }
         } else {
-          window.alert("Not enough letters")
+          window.alert("Not enough letters");
         }
       } else if (event.key === DELETE_KEY && letterIdx > 0) {
         setWords(prev => {
@@ -46,6 +62,7 @@ export default function Home() {
           newWords[wordIdx][letterIdx - 1] = "";
           return newWords;
         })
+        currentWord.current = currentWord.current.slice(0, -1);
         currentLetterPointer.current--;
       }
     }
