@@ -17,25 +17,21 @@ export default function Home() {
     function handleKeyDown(event: KeyboardEvent) {
       const isLetter = /^[a-z]$/i.test(event.key);
       if (isLetter) {
-        // TODO: simplify this for loop
-        setWords(prev => {
-          let newWords = prev;
-          let i = currentWordPointer.current;
-          let j = currentLetterPointer.current;
-          for (let j = 0; j < 5; j++) {
-            if (prev[i][j] === "") {
-              newWords[i][j] = event.key;
-              break;
-            } else {
-              newWords[i][j] = prev[i][j];
-            }
-          }
-          return newWords;
-        })
+        const letterIdx = currentLetterPointer.current;
+        const wordIdx = currentWordPointer.current;
+        if (letterIdx < 5) {
+          setWords(prev => {
+            let newWords = prev.map(row => [...row]);
+            newWords[wordIdx][letterIdx] = event.key;
+            return newWords;
+          })
+        }
+        currentLetterPointer.current = currentLetterPointer.current + 1;
       } else if (event.key === "Enter") {
         currentWordPointer.current++;
+        currentLetterPointer.current = 0;
       } else if (event.key === "Backspace") {
-        console.log("DELETE")
+        currentLetterPointer.current = currentLetterPointer.current > 0 ? currentLetterPointer.current - 1 : 0;
       }
     }
 
