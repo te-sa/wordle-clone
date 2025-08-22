@@ -151,7 +151,7 @@ export function EnterKey() {
 
 export function Key({ symbol, status } : { symbol: string, status?: "correct" | "present" | "absent" }) {
   const bgColor = status ? colors[status] : 'bg-[#d3d6da]';
-  
+
   return <div className={`rounded-md ${bgColor}`}>
       <button className="text-3xl w-[43px] h-[58px]" onClick={() => dispatchEvent(new KeyboardEvent('keydown', {'key': symbol}))}>
         {symbol}
@@ -166,9 +166,9 @@ const colors: Record<string,string> = {
 }
 
 export function LetterSquare({letter, status } : { letter?: string, status?: "correct" | "present" | "absent" }) {
-  const bgColor = status ? colors[status] : 'bg-[#FFFFFF]';
+  const bgColor = status ? colors[status] : undefined;
 
-  return <div className={`w-[62px] h-[62px] border-2 border-[#d3d6da] flex items-center justify-center m-1 ${bgColor}`}>
+  return <div className={`w-[62px] h-[62px] flex items-center justify-center m-1 ${bgColor ? bgColor : 'border-2 border-[#d3d6da] bg-[#FFFFFF]'}`}>
     {letter && <p className={`${status ? 'text-white' : 'text-black'} text-4xl`}>{letter.toUpperCase()}</p>}
   </div>
 }
