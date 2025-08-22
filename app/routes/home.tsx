@@ -61,20 +61,21 @@ export default function Home() {
   </div>
 }
 
+function determineLetterStatus(letter: string, correctLetter: string, correctWord: string) {
+    if (letter === correctLetter) {
+      return 'correct'
+    } else if (correctWord.includes(letter)) {
+      return 'present'
+    } else {
+      return 'absent';
+    }
+}
+
 export function WordleBoard({ words, positionOfCurrentWord } : { words: string[][], positionOfCurrentWord: number }) {
   return <div className="grid grid-cols-5">
     {words.map((word, i) => 
       word.map((letter, j) => {
-        let status: "correct" | "present" | "absent" | undefined;
-        if (i < positionOfCurrentWord) {
-          if (letter === targetWord[j]) {
-            status = 'correct'
-          } else if (targetWord.includes(letter)) {
-            status = 'present'
-          } else {
-            status = 'absent';
-          }
-        }
+        let status: "correct" | "present" | "absent" | undefined = i < positionOfCurrentWord ? determineLetterStatus(letter, targetWord[j], targetWord) : undefined;
         return <LetterSquare key={i + "" + j} letter={letter} status={status}/>
       }
       )
