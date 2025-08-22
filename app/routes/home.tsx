@@ -91,19 +91,25 @@ export function KeyRow({ keys } : { keys: string}) {
 
 export function LastKeyRow({ keys } : { keys: string}) {
   return <div className="flex gap-1.5">
-    <ControlKey role={SUBMIT_KEY} />
+    <EnterKey />
     {
       keys.split('').map(key =>
         <Key key={key} symbol={key} />
       )
     }
-    <ControlKey role={DELETE_KEY} />
+    <DeleteKey />
   </div>
 }
 
-export function ControlKey({ role } : { role: string }) {
+export function DeleteKey() {
   return <div className="bg-[#d3d6da] rounded-md">
-      <button className="text-3xl h-[58px] px-1" onClick={() => dispatchEvent(new KeyboardEvent('keydown', {'key': role}))}>{role.toUpperCase()}</button>
+      <button className="text-3xl h-[58px] w-[66px]" onClick={() => dispatchEvent(new KeyboardEvent('keydown', {'key': DELETE_KEY}))}>⌫</button>
+    </div>
+}
+
+export function EnterKey() {
+  return <div className="bg-[#d3d6da] rounded-md">
+      <button className="text-sm font-bold h-[58px] w-[66px]" onClick={() => dispatchEvent(new KeyboardEvent('keydown', {'key': SUBMIT_KEY}))}>ENTER</button>
     </div>
 }
 
@@ -124,7 +130,7 @@ const colors: Record<string,string> = {
 export function LetterSquare({letter, status } : { letter?: string, status?: "correct" | "present" | "absent" }) {
   const bgColor = status ? colors[status] : 'bg-[#FFFFFF]';
 
-  return <div className={`w-[62px] h-[62px] border border-[#d3d6da] flex items-center justify-center m-1 ${bgColor}`}>
+  return <div className={`w-[62px] h-[62px] border-2 border-[#d3d6da] flex items-center justify-center m-1 ${bgColor}`}>
     {letter && <p className={`${status ? 'text-white' : 'text-black'} text-4xl`}>{letter.toUpperCase()}</p>}
   </div>
 }
