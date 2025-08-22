@@ -10,6 +10,8 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Home() {
   const [words, setWords] = useState<string[][]>(Array.from({length: 5}, () => Array(5).fill("")));
+  const currentWordPointer = useRef(0);
+  const currentLetterPointer = useRef(0);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -17,21 +19,23 @@ export default function Home() {
       if (isLetter) {
         // TODO: simplify this for loop
         setWords(prev => {
-          let newWords = Array.from({length: 5}, () => Array(5).fill(""));
-          outerLoop: for (let i = 0; i < 5; i++) {
-            for (let j = 0; j < 5; j++) {
-              if (prev[i][j] === "") {
-                newWords[i][j] = event.key;
-                break outerLoop;
-              } else {
-                newWords[i][j] = prev[i][j];
-              }
+          let newWords = prev;
+          let i = currentWordPointer.current;
+          let j = currentLetterPointer.current;
+          for (let j = 0; j < 5; j++) {
+            if (prev[i][j] === "") {
+              newWords[i][j] = event.key;
+              break;
+            } else {
+              newWords[i][j] = prev[i][j];
             }
           }
           return newWords;
         })
       } else if (event.key === "Enter") {
-        
+        currentWordPointer.current++;
+      } else if (event.key === "Backspace") {
+        console.log("DELETE")
       }
     }
 
