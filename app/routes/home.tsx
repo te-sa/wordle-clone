@@ -15,11 +15,10 @@ export default function Home() {
 }
 
 export function WordleBoard() {
-  return <div>
-    <WordRow word="Moist"/>
-    <WordRow word="Ferly"/>
-    <WordRow word="Crane"/>
-    <WordRow word="Ruins"/>
+  return <div className="grid grid-cols-5">
+    {Array.from({ length: 25 }).map(idx =>
+      <LetterSquare/>
+    )}
   </div>;
 }
 
@@ -79,23 +78,13 @@ const colors: Record<string,string> = {
   correct: 'bg-[#6aaa64]',
   present: 'bg-[#c9b458]',
   absent: 'bg-[#787c7e]',
-  empty: 'bg-[#000000]',
+  empty: 'bg-[#FFFFFF]',
 }
 
-export function LetterSquare({letter, status = "empty"} : { letter: string, status?: "correct" | "present" | "absent" | "empty" }) {
+export function LetterSquare({letter, status = "empty"} : { letter?: string, status?: "correct" | "present" | "absent" | "empty" }) {
   const bgColor = colors[status];
 
   return <div className={`w-[62px] h-[62px] border border-[#d3d6da] flex items-center justify-center m-1 ${bgColor}`}>
-    <p className="text-white text-4xl">{letter}</p>
-  </div>
-}
-
-export function WordRow({word} : {word: string}) {
-  return <div className="flex">
-    {
-      word.split('').map(letter =>
-        <LetterSquare letter={letter.toUpperCase()} status="correct"/>
-      )
-    }
+    {letter && <p className="text-white text-4xl">{letter}</p>}
   </div>
 }
