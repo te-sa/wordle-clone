@@ -21,10 +21,16 @@ const targetWord = "hello";
 const DELETE_KEY = "Backspace";
 const SUBMIT_KEY = "Enter"
 
+export type LetterStatus = "correct" | "present" | "absent";
+
 export default function Home() {
   const wordBank = useLoaderData();
+
   const [words, setWords] = useState<string[][]>(Array.from({length: 5}, () => Array(5).fill("")));
   const [positionOfCurrentWord, setPositionOfCurrentWord] = useState(0);
+
+  const [letterStatusMap, setLetterStatusMap] = useState<Map<string, LetterStatus>>(new Map());
+
   const currentWordPointer = useRef(0);
   const currentLetterPointer = useRef(0);
   const currentWord = useRef("");
@@ -47,6 +53,14 @@ export default function Home() {
       } else if (event.key === SUBMIT_KEY) {
         if (letterIdx === 5) {
           if (wordBank.includes(currentWord.current)) {
+            const submittedWord = currentWord.current;
+            setLetterStatusMap(prev => {
+              const newLetterStatusMap = new Map(prev)
+              for (let i = 0; i < submittedWord.length; i++) {
+                newLetterStatusMap.set(submittedWord[i], determineLetterStatus(submittedWord[i], targetWord[i], targetWord))
+              }
+              return newLetterStatusMap;
+            });
             currentWordPointer.current++;
             currentLetterPointer.current = 0;
             currentWord.current = "";
@@ -77,11 +91,11 @@ export default function Home() {
 
   return <div className="flex flex-col items-center gap-[62px]">
     <WordleBoard words={words} positionOfCurrentWord={positionOfCurrentWord} />
-    <KeyBoard />
+    <KeyBoard letterStatusMap={letterStatusMap} />
   </div>
 }
 
-function determineLetterStatus(letter: string, correctLetter: string, correctWord: string) {
+function determineLetterStatus(letter: string, correctLetter: string, correctWord: string): LetterStatus  {
     if (letter === correctLetter) {
       return 'correct'
     } else if (correctWord.includes(letter)) {
@@ -95,7 +109,7 @@ export function WordleBoard({ words, positionOfCurrentWord } : { words: string[]
   return <div className="grid grid-cols-5">
     {words.map((word, i) => 
       word.map((letter, j) => {
-        let status: "correct" | "present" | "absent" | undefined = i < positionOfCurrentWord ? determineLetterStatus(letter, targetWord[j], targetWord) : undefined;
+        let status = i < positionOfCurrentWord ? determineLetterStatus(letter, targetWord[j], targetWord) : undefined;
         return <LetterSquare key={i + "" + j} letter={letter} status={status}/>
       }
       )
@@ -103,34 +117,34 @@ export function WordleBoard({ words, positionOfCurrentWord } : { words: string[]
   </div>;
 }
 
-const keysRow1 = 'QWERTYUIOP'
-const keysRow2 = 'ASDFGHJKL'
-const keysRow3 = 'ZXCVBNM'
+const keysRow1 = 'qwertyuiop'
+const keysRow2 = 'asdfghjkl'
+const keysRow3 = 'zxcvbnm'
 
-export function KeyBoard() {
+export function KeyBoard({ letterStatusMap } : { letterStatusMap: Map<string, LetterStatus> }) {
   return <div className="flex flex-col items-center gap-1.5 w-[484px] h-[200px]">
-    <KeyRow keys={keysRow1} />
-    <KeyRow keys={keysRow2} />
-    <LastKeyRow keys={keysRow3} />
+    <KeyRow keys={keysRow1} letterStatusMap={letterStatusMap} />
+    <KeyRow keys={keysRow2} letterStatusMap={letterStatusMap} />
+    <LastKeyRow keys={keysRow3} letterStatusMap={letterStatusMap} />
   </div>;
 }
 
-export function KeyRow({ keys } : { keys: string}) {
+export function KeyRow({ keys, letterStatusMap } : { keys: string, letterStatusMap: Map<string, LetterStatus> }) {
   return <div className="flex gap-1.5">
     {
       keys.split('').map(key =>
-        <Key key={key} symbol={key} />
+        <Key key={key} symbol={key} status={letterStatusMap.get(key)} />
       )
     }
   </div>
 }
 
-export function LastKeyRow({ keys } : { keys: string}) {
+export function LastKeyRow({ keys, letterStatusMap } : { keys: string, letterStatusMap: Map<string, LetterStatus> }) {
   return <div className="flex gap-1.5">
     <EnterKey />
     {
       keys.split('').map(key =>
-        <Key key={key} symbol={key} />
+        <Key key={key} symbol={key} status={letterStatusMap.get(key)} />
       )
     }
     <DeleteKey />
@@ -149,10 +163,10 @@ export function EnterKey() {
     </div>
 }
 
-export function Key({ symbol, status } : { symbol: string, status?: "correct" | "present" | "absent" }) {
+export function Key({ symbol, status } : { symbol: string, status?: LetterStatus }) {
   const bgColor = status ? colors[status] : 'bg-[#d3d6da]';
 
-  return <div className={`rounded-md ${bgColor}`}>
+  return <div className={`rounded-md ${bgColor} ${status ? 'text-white' : 'text-black'}`}>
       <button className="text-3xl w-[43px] h-[58px]" onClick={() => dispatchEvent(new KeyboardEvent('keydown', {'key': symbol}))}>
         {symbol}
       </button>
@@ -165,7 +179,7 @@ const colors: Record<string,string> = {
   absent: 'bg-[#787c7e]',
 }
 
-export function LetterSquare({letter, status } : { letter?: string, status?: "correct" | "present" | "absent" }) {
+export function LetterSquare({letter, status } : { letter?: string, status?: LetterStatus }) {
   const bgColor = status ? colors[status] : undefined;
 
   return <div className={`w-[62px] h-[62px] flex items-center justify-center m-1 ${bgColor ? bgColor : 'border-2 border-[#d3d6da] bg-[#FFFFFF]'}`}>
