@@ -8,11 +8,14 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
+const targetWord = "hello";
+
 const DELETE_KEY = "Backspace";
 const SUBMIT_KEY = "Enter"
 
 export default function Home() {
   const [words, setWords] = useState<string[][]>(Array.from({length: 5}, () => Array(5).fill("")));
+  const [positionOfCurrentWord, setPositionOfCurrentWord] = useState(0);
   const currentWordPointer = useRef(0);
   const currentLetterPointer = useRef(0);
 
@@ -25,13 +28,14 @@ export default function Home() {
       if (isLetter && letterIdx < 5) {
         setWords(prev => {
           let newWords = prev.map(row => [...row]);
-          newWords[wordIdx][letterIdx] = event.key;
+          newWords[wordIdx][letterIdx] = event.key.toLowerCase();
           return newWords;
         })
         currentLetterPointer.current = currentLetterPointer.current + 1;
       } else if (event.key === SUBMIT_KEY) {
         currentWordPointer.current++;
         currentLetterPointer.current = 0;
+        setPositionOfCurrentWord(prev => prev + 1);
       } else if (event.key === DELETE_KEY && letterIdx > 0) {
         setWords(prev => {
           let newWords = prev.map(row => [...row]);
@@ -52,16 +56,27 @@ export default function Home() {
   console.log(words);
 
   return <div className="flex flex-col items-center gap-[62px]">
-    <WordleBoard words={words} />
+    <WordleBoard words={words} positionOfCurrentWord={positionOfCurrentWord} />
     <KeyBoard />
   </div>
 }
 
-export function WordleBoard({ words } : { words: string[][] }) {
+export function WordleBoard({ words, positionOfCurrentWord } : { words: string[][], positionOfCurrentWord: number }) {
   return <div className="grid grid-cols-5">
     {words.map((word, i) => 
-      word.map((letter, j) => 
-        <LetterSquare key={i + "" + j} letter={letter} />
+      word.map((letter, j) => {
+        let status: "correct" | "present" | "absent" | undefined;
+        if (i < positionOfCurrentWord) {
+          if (letter === targetWord[j]) {
+            status = 'correct'
+          } else if (targetWord.includes(letter)) {
+            status = 'present'
+          } else {
+            status = 'absent';
+          }
+        }
+        return <LetterSquare key={i + "" + j} letter={letter} status={status}/>
+      }
       )
     )}
   </div>;
