@@ -28,22 +28,32 @@ const keysRow2 = 'ASDFGHJKL'
 const keysRow3 = 'ZXCVBNM'
 
 export function KeyBoard() {
-  return <div className="flex flex-col items-center gap-1 w-[484px] h-[200px]">
+  return <div className="flex flex-col items-center gap-1.5 w-[484px] h-[200px]">
     <KeyRow keys={keysRow1} />
-    <KeyRow keys={keysRow2}/>
-    <EnterKey />
-    <KeyRow keys={keysRow3}/>
-    <DeleteKey />
+    <KeyRow keys={keysRow2} />
+    <LastKeyRow keys={keysRow3} />
   </div>;
 }
 
 export function KeyRow({ keys } : { keys: string}) {
-  return <div className="flex gap-1">
+  return <div className="flex gap-1.5">
       {
       keys.split('').map(key =>
         <Key symbol={key} />
       )
     }
+  </div>
+}
+
+export function LastKeyRow({ keys } : { keys: string}) {
+  return <div className="flex gap-1.5">
+    <EnterKey />
+    {
+      keys.split('').map(key =>
+        <Key symbol={key} />
+      )
+    }
+    <DeleteKey />
   </div>
 }
 
