@@ -33,9 +33,13 @@ export default function Home() {
         })
         currentLetterPointer.current = currentLetterPointer.current + 1;
       } else if (event.key === SUBMIT_KEY) {
-        currentWordPointer.current++;
-        currentLetterPointer.current = 0;
-        setPositionOfCurrentWord(prev => prev + 1);
+        if (letterIdx === 5) {
+          currentWordPointer.current++;
+          currentLetterPointer.current = 0;
+          setPositionOfCurrentWord(prev => prev + 1);
+        } else {
+          window.alert("Not enough letters")
+        }
       } else if (event.key === DELETE_KEY && letterIdx > 0) {
         setWords(prev => {
           let newWords = prev.map(row => [...row]);
