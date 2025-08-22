@@ -8,6 +8,9 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
+const DELETE_KEY = "Backspace";
+const SUBMIT_KEY = "Enter"
+
 export default function Home() {
   const [words, setWords] = useState<string[][]>(Array.from({length: 5}, () => Array(5).fill("")));
   const currentWordPointer = useRef(0);
@@ -19,9 +22,6 @@ export default function Home() {
       const wordIdx = currentWordPointer.current;
       const letterIdx = currentLetterPointer.current;
 
-      console.log(letterIdx);
-      console.log(wordIdx);
-
       if (isLetter && letterIdx < 5) {
         setWords(prev => {
           let newWords = prev.map(row => [...row]);
@@ -29,10 +29,10 @@ export default function Home() {
           return newWords;
         })
         currentLetterPointer.current = currentLetterPointer.current + 1;
-      } else if (event.key === "Enter") {
+      } else if (event.key === SUBMIT_KEY) {
         currentWordPointer.current++;
         currentLetterPointer.current = 0;
-      } else if (event.key === "Backspace" && letterIdx > 0) {
+      } else if (event.key === DELETE_KEY && letterIdx > 0) {
         setWords(prev => {
           let newWords = prev.map(row => [...row]);
           newWords[wordIdx][letterIdx - 1] = "";
@@ -81,7 +81,7 @@ export function KeyBoard() {
 
 export function KeyRow({ keys } : { keys: string}) {
   return <div className="flex gap-1.5">
-      {
+    {
       keys.split('').map(key =>
         <Key key={key} symbol={key} />
       )
@@ -91,25 +91,19 @@ export function KeyRow({ keys } : { keys: string}) {
 
 export function LastKeyRow({ keys } : { keys: string}) {
   return <div className="flex gap-1.5">
-    <EnterKey />
+    <ControlKey role={SUBMIT_KEY} />
     {
       keys.split('').map(key =>
         <Key key={key} symbol={key} />
       )
     }
-    <DeleteKey />
+    <ControlKey role={DELETE_KEY} />
   </div>
 }
 
-export function EnterKey() {
+export function ControlKey({ role } : { role: string }) {
   return <div className="bg-[#d3d6da] rounded-md">
-      <button className="text-3xl h-[58px] px-1">ENTER</button>
-    </div>
-}
-
-export function DeleteKey() {
-  return <div className="bg-[#d3d6da] rounded-md">
-      <button className="text-3xl h-[58px] px-1">DELETE</button>
+      <button className="text-3xl h-[58px] px-1" onClick={() => dispatchEvent(new KeyboardEvent('keydown', {'key': role}))}>{role.toUpperCase()}</button>
     </div>
 }
 
