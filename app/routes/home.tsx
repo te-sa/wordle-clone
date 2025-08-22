@@ -3,19 +3,19 @@ import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "Wordle" },
+    { name: "description", content: "Welcome to my own Wordle implementation!" },
   ];
 }
 
 export default function Home() {
   const [words, setWords] = useState<string[][]>(Array.from({length: 5}, () => Array(5).fill("")));
-  const currentWordPointer = useRef(0);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const isLetter = /^[a-z]$/i.test(event.key);
       if (isLetter) {
+        // TODO: simplify this for loop
         setWords(prev => {
           let newWords = Array.from({length: 5}, () => Array(5).fill(""));
           outerLoop: for (let i = 0; i < 5; i++) {
@@ -31,7 +31,7 @@ export default function Home() {
           return newWords;
         })
       } else if (event.key === "Enter") {
-        currentWordPointer.current++;
+        
       }
     }
 
@@ -43,8 +43,6 @@ export default function Home() {
   }, [])
 
   console.log(words);
-  console.log(currentWordPointer.current)
-  console.log(words[currentWordPointer.current])
 
   return <div className="flex flex-col items-center gap-[62px]">
     <WordleBoard words={words} />
@@ -110,7 +108,9 @@ export function DeleteKey() {
 
 export function Key({ symbol }:{ symbol: string }) {
   return <div className="bg-[#d3d6da] rounded-md">
-      <button className="text-3xl w-[43px] h-[58px]">{symbol}</button>
+      <button className="text-3xl w-[43px] h-[58px]" onClick={() => dispatchEvent(new KeyboardEvent('keydown', {'key': symbol}))}>
+        {symbol}
+      </button>
     </div>
 }
 
