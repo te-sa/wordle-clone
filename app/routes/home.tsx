@@ -36,12 +36,13 @@ export default function Home() {
       const letterIdx = currentLetterPointer.current;
 
       if (isLetter && letterIdx < 5) {
+        const inputLetter = event.key.toLowerCase();
         setWords(prev => {
           let newWords = prev.map(row => [...row]);
-          newWords[wordIdx][letterIdx] = event.key.toLowerCase();
+          newWords[wordIdx][letterIdx] = inputLetter;
           return newWords;
         })
-        currentWord.current += event.key.toLowerCase();
+        currentWord.current += inputLetter;
         currentLetterPointer.current = currentLetterPointer.current + 1;
       } else if (event.key === SUBMIT_KEY) {
         if (letterIdx === 5) {
@@ -73,8 +74,6 @@ export default function Home() {
       window.removeEventListener("keydown", handleKeyDown);
     }
   }, [])
-
-  console.log(words);
 
   return <div className="flex flex-col items-center gap-[62px]">
     <WordleBoard words={words} positionOfCurrentWord={positionOfCurrentWord} />
