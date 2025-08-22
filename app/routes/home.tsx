@@ -16,9 +16,18 @@ export default function Home() {
   </div>;
 }
 
-export function LetterSquare({letter} : { letter: string}) {
-  return <div className="w-[50px] h-[50px] border border-gray-700 flex items-center justify-center">
-    <p>{letter}</p>
+const colors: Record<string,string> = {
+  correct: 'bg-[#6aaa64]',
+  present: 'bg-[#c9b458]',
+  absent: 'bg-[#787c7e]',
+  empty: 'bg-[#000000]',
+}
+
+export function LetterSquare({letter, status = "empty"} : { letter: string, status?: "correct" | "present" | "absent" | "empty" }) {
+  const bgColor = colors[status];
+
+  return <div className={`w-[62px] h-[62px] border border-[#d3d6da] flex items-center justify-center m-1 ${bgColor}`}>
+    <p className="text-white text-4xl">{letter}</p>
   </div>
 }
 
@@ -26,7 +35,7 @@ export function WordRow({word} : {word: string}) {
   return <div className="flex">
     {
       word.split('').map(letter =>
-        <LetterSquare letter={letter.toUpperCase()}/>
+        <LetterSquare letter={letter.toUpperCase()} status="correct"/>
       )
     }
   </div>
