@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
@@ -9,9 +9,15 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
+  const [currentWord, setCurrentWord] = useState<string>('');
+
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      console.log(event.key);
+      const isLetter = /^[a-z]$/i.test(event.key);
+      if (isLetter) {
+        console.log(event.key);
+        setCurrentWord(prev => prev.concat(event.key))
+      }
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -20,17 +26,20 @@ export default function Home() {
       window.removeEventListener("keydown", handleKeyDown);
     }
   }, [])
+
+  console.log(currentWord);
+
   return <div className="flex flex-col items-center gap-[62px]">
-    <WordleBoard/>
+    <WordleBoard currentWord={currentWord}/>
     <KeyBoard />
   </div>
 }
 
-export function WordleBoard() {
+export function WordleBoard({ currentWord } : { currentWord: string }) {
   return <div className="grid grid-cols-5">
-    {Array.from({ length: 25 }).map(idx =>
-      <LetterSquare/>
-    )}
+    {Array.from({ length: 5 }, ((_, idx) =>
+      <LetterSquare letter={currentWord[idx]} />
+    ))}
   </div>;
 }
 
@@ -90,13 +99,12 @@ const colors: Record<string,string> = {
   correct: 'bg-[#6aaa64]',
   present: 'bg-[#c9b458]',
   absent: 'bg-[#787c7e]',
-  empty: 'bg-[#FFFFFF]',
 }
 
-export function LetterSquare({letter, status = "empty"} : { letter?: string, status?: "correct" | "present" | "absent" | "empty" }) {
-  const bgColor = colors[status];
+export function LetterSquare({letter, status } : { letter?: string, status?: "correct" | "present" | "absent" }) {
+  const bgColor = status ? colors[status] : 'bg-[#FFFFFF]';
 
   return <div className={`w-[62px] h-[62px] border border-[#d3d6da] flex items-center justify-center m-1 ${bgColor}`}>
-    {letter && <p className="text-white text-4xl">{letter}</p>}
+    {letter && <p className={`${status ? 'text-white' : 'text-black'} text-4xl`}>{letter}</p>}
   </div>
 }
