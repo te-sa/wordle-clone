@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
@@ -9,19 +9,20 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  const [submittedWords, setSubmittedWords] = useState<string[]>([]);
-  const [currentWord, setCurrentWord] = useState<string>('');
+  const [words, setWords] = useState<string[]>(["", "", "", "", ""]);
+  const currentWordPointer = useRef(0);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const isLetter = /^[a-z]$/i.test(event.key);
       if (isLetter) {
-        setCurrentWord(prev => prev.length < 5 ? prev.concat(event.key) : prev)
+        setWords(prev => 
+          prev.map((word, idx) => 
+            idx === currentWordPointer.current && word.length < 5 ? word + event.key : word
+          )
+        )
       } else if (event.key === "Enter") {
-        setCurrentWord(previousWord => {
-          setSubmittedWords(submittedWords => submittedWords.length < 5 ? [...submittedWords, previousWord] : submittedWords)
-          return "";
-        })
+        currentWordPointer.current++;
       }
     }
 
@@ -32,21 +33,23 @@ export default function Home() {
     }
   }, [])
 
-  console.log(currentWord);
+  // console.log(words);
+  // console.log(currentWordPointer.current)
+  // console.log(words[currentWordPointer.current])
 
   return <div className="flex flex-col items-center gap-[62px]">
-    <WordleBoard currentWord={currentWord} submittedWords={submittedWords} />
+    <WordleBoard currentWord={words[currentWordPointer.current]} submittedWords={words.slice(0,-1)} />
     <KeyBoard />
   </div>
 }
 
 export function WordleBoard({ currentWord, submittedWords } : { currentWord: string, submittedWords: string[] }) {
+  console.log("currentWord: " + currentWord);
+  console.log("submittedWords: " + submittedWords);
+
   return <div className="grid grid-cols-5">
-    {Array.from(submittedWords.join('')).map((letter, idx) => 
-      <LetterSquare key={idx} letter={letter} />
-    )}
-    {Array.from({ length: 5 }, ((_, idx) =>
-      <LetterSquare key={idx} letter={currentWord[idx]} />
+    {Array.from({ length: 25 }, ((_, idx) =>
+      <LetterSquare key={idx} />
     ))}
   </div>;
 }
