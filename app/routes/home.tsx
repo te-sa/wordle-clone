@@ -149,8 +149,10 @@ export function EnterKey() {
     </div>
 }
 
-export function Key({ symbol }:{ symbol: string }) {
-  return <div className="bg-[#d3d6da] rounded-md">
+export function Key({ symbol, status } : { symbol: string, status?: "correct" | "present" | "absent" }) {
+  const bgColor = status ? colors[status] : 'bg-[#d3d6da]';
+  
+  return <div className={`rounded-md ${bgColor}`}>
       <button className="text-3xl w-[43px] h-[58px]" onClick={() => dispatchEvent(new KeyboardEvent('keydown', {'key': symbol}))}>
         {symbol}
       </button>
