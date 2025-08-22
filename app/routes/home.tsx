@@ -16,22 +16,29 @@ export default function Home() {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const isLetter = /^[a-z]$/i.test(event.key);
-      if (isLetter) {
-        const letterIdx = currentLetterPointer.current;
-        const wordIdx = currentWordPointer.current;
-        if (letterIdx < 5) {
-          setWords(prev => {
-            let newWords = prev.map(row => [...row]);
-            newWords[wordIdx][letterIdx] = event.key;
-            return newWords;
-          })
-        }
+      const wordIdx = currentWordPointer.current;
+      const letterIdx = currentLetterPointer.current;
+
+      console.log(letterIdx);
+      console.log(wordIdx);
+
+      if (isLetter && letterIdx < 5) {
+        setWords(prev => {
+          let newWords = prev.map(row => [...row]);
+          newWords[wordIdx][letterIdx] = event.key;
+          return newWords;
+        })
         currentLetterPointer.current = currentLetterPointer.current + 1;
       } else if (event.key === "Enter") {
         currentWordPointer.current++;
         currentLetterPointer.current = 0;
-      } else if (event.key === "Backspace") {
-        currentLetterPointer.current = currentLetterPointer.current > 0 ? currentLetterPointer.current - 1 : 0;
+      } else if (event.key === "Backspace" && letterIdx > 0) {
+        setWords(prev => {
+          let newWords = prev.map(row => [...row]);
+          newWords[wordIdx][letterIdx - 1] = "";
+          return newWords;
+        })
+        currentLetterPointer.current--;
       }
     }
 
