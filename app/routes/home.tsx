@@ -46,7 +46,7 @@ export function WordleBoard({ currentWord, submittedWords } : { currentWord: str
       <LetterSquare key={idx} letter={letter} />
     )}
     {Array.from({ length: 5 }, ((_, idx) =>
-      <LetterSquare letter={currentWord[idx]} />
+      <LetterSquare key={idx} letter={currentWord[idx]} />
     ))}
   </div>;
 }
@@ -67,7 +67,7 @@ export function KeyRow({ keys } : { keys: string}) {
   return <div className="flex gap-1.5">
       {
       keys.split('').map(key =>
-        <Key symbol={key} />
+        <Key key={key} symbol={key} />
       )
     }
   </div>
@@ -78,7 +78,7 @@ export function LastKeyRow({ keys } : { keys: string}) {
     <EnterKey />
     {
       keys.split('').map(key =>
-        <Key symbol={key} />
+        <Key key={key} symbol={key} />
       )
     }
     <DeleteKey />
