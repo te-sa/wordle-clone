@@ -9,14 +9,19 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
+  const [submittedWords, setSubmittedWords] = useState<string[]>([]);
   const [currentWord, setCurrentWord] = useState<string>('');
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const isLetter = /^[a-z]$/i.test(event.key);
       if (isLetter) {
-        console.log(event.key);
-        setCurrentWord(prev => prev.concat(event.key))
+        setCurrentWord(prev => prev.length < 5 ? prev.concat(event.key) : prev)
+      } else if (event.key === "Enter") {
+        setCurrentWord(previousWord => {
+          setSubmittedWords(submittedWords => submittedWords.length < 5 ? [...submittedWords, previousWord] : submittedWords)
+          return "";
+        })
       }
     }
 
@@ -30,13 +35,18 @@ export default function Home() {
   console.log(currentWord);
 
   return <div className="flex flex-col items-center gap-[62px]">
-    <WordleBoard currentWord={currentWord}/>
+    <WordleBoard currentWord={currentWord} submittedWords={submittedWords} />
     <KeyBoard />
   </div>
 }
 
-export function WordleBoard({ currentWord } : { currentWord: string }) {
+export function WordleBoard({ currentWord, submittedWords } : { currentWord: string, submittedWords: string[] }) {
   return <div className="grid grid-cols-5">
+    {submittedWords.map(word =>
+      word.split('').map(letter =>
+        <LetterSquare letter={letter} />
+      )
+    )}
     {Array.from({ length: 5 }, ((_, idx) =>
       <LetterSquare letter={currentWord[idx]} />
     ))}
@@ -105,6 +115,6 @@ export function LetterSquare({letter, status } : { letter?: string, status?: "co
   const bgColor = status ? colors[status] : 'bg-[#FFFFFF]';
 
   return <div className={`w-[62px] h-[62px] border border-[#d3d6da] flex items-center justify-center m-1 ${bgColor}`}>
-    {letter && <p className={`${status ? 'text-white' : 'text-black'} text-4xl`}>{letter}</p>}
+    {letter && <p className={`${status ? 'text-white' : 'text-black'} text-4xl`}>{letter.toUpperCase()}</p>}
   </div>
 }
